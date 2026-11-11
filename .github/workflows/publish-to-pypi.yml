@@ -44,8 +44,8 @@ jobs:
         include:
           - os: ubuntu-latest
             arch: aarch64
-          # - os: ubuntu-latest
-          #   arch: ppc64le
+          - os: ubuntu-latest
+            arch: ppc64le
           - os: macos-latest
             arch: arm64
       fail-fast: false

@@ -53,6 +53,7 @@ hatch-fancy-pypi-readme = "*"
 scikit-build-core = "*"
 setuptools_scm = "*"
 yggdrasil-rapidjson = ">=1.1.0.5"
+python-build = "*"
 
 [feature.build.target.unix.dependencies]
 c-compiler = "*"

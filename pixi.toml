@@ -79,6 +79,7 @@ standard-imghdr = "*"
 [feature.dev.dependencies]
 git = "*"
 git-cliff = "*"
+gh = "*"
 
 [feature.build-conda.dependencies]
 rattler-build = "*"
@@ -150,4 +151,20 @@ default-environment = "dev"
 [tasks.setup-hooks]
 description = "Enable the tracked git hooks in githooks/"
 cmd = "git config core.hooksPath githooks"
+default-environment = "dev"
+
+[tasks.refresh-scripts]
+description = "Copy the update_version.py script from yggdrasil_rapidjson"
+cmd = "cp ../yggdrasil_rapidjson/scripts/update_version.py ./scripts"
+default-environment = "dev"
+
+[tasks.update-version]
+description = "Update the version"
+cmd = "python scripts/update_version.py"
+default-environment = "dev"
+depends-on = ["refresh-scripts"]
+
+[tasks.make-release]
+description = "Create a release tag, bumping the version in pixi.toml and CMakeLists.txt"
+cmd  = "python scripts/update_version.py --changelog --commit --tag=push --release"
 default-environment = "dev"

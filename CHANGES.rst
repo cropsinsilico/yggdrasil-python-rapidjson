@@ -6,6 +6,23 @@ yggdrasil-python-rapidjson
 
 .. git-cliff: end of header
 
+1.23.0.2 (2026-12-17)
+~~~~~~~~~~~~~~~~~~~~~
+
+Bug Fixes
++++++++++++++++++++++
+
+* Update doc test expected result for more recent version of Python
+
+Miscellaneous Tasks
++++++++++++++++++++++
+
+* Added pixi environments and tasks
+* Set up git-cliff for generating the change log from commits
+* Set up git hooks for enforcing conventional git messages
+* Re-enable build of wheels for ppc64le on publish
+
+
 1.23.0.1 (2026-07-10)
 ~~~~~~~~~~~~~~~~~~~~~
 

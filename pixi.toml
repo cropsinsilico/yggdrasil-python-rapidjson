@@ -1,6 +1,6 @@
 [workspace]
 name = "yggdrasil-python-rapidjson"
-version = "1.23.0.1"
+version = "1.23.0.2"
 description = "Version of rapidjson Python wrapper with extended support for yggdrasil"
 authors = ["Meagan Lang <langmm.astro@gmail.com>"]
 channels = ["conda-forge"]
@@ -144,7 +144,7 @@ cmd = "pixi publish --path conda.recipe/recipe.yaml --target-dir {{ output_dir }
 default-environment = "build-conda"
 
 [tasks.changelog]
-cmd = "git-cliff --unreleased --bump --prepend"
+cmd = "git-cliff --unreleased --bump --prepend CHANGES.rst"
 description = "Update the change log"
 default-environment = "dev"
 
@@ -168,3 +168,4 @@ depends-on = ["refresh-scripts"]
 description = "Create a release tag, bumping the version in pixi.toml and CMakeLists.txt"
 cmd  = "python scripts/update_version.py --changelog --commit --tag=push --release"
 default-environment = "dev"
+depends-on = ["refresh-scripts"]

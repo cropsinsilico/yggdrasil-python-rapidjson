@@ -10,13 +10,30 @@ build-variants-files = [
   "./conda.recipe/conda_build_config.yaml",
 ]
 
-[feature.python.dependencies]
-python = "3.15.*"
-libpython = "3.15.*"
+[dependencies]
+cmake = ">=3.15"
+ninja = "*"
 numpy = ">=1.13.0"
 pip = "*"
+# python = ">=3.11"
+yggdrasil-rapidjson = ">=1.1.0.5"
+# These are in pyproject build-system requirements
+hatch-fancy-pypi-readme = "*"
+scikit-build-core = "*"
+setuptools_scm = "*"
 
-[feature.python.pypi-dependencies]
+[target.unix.dependencies]
+c-compiler = "*"
+cxx-compiler = "*"
+
+# TODO: Verify this can be removed
+[target.win-64.dependencies]
+vc = "14.5.*"
+vs2026_win-64 = "19.51.*"
+
+# This feature allows for separation from builds with and without
+#   Python that has debug symbols
+[feature.release.pypi-dependencies]
 yggdrasil-python-rapidjson = { path = ".", editable = true }
 
 [feature.debug]
@@ -27,41 +44,6 @@ python = {
   version = "3.15.*",
   channel = "conda-forge/label/python_debug"
 }
-numpy = ">=1.13.0"
-pip = "*"
-
-[feature.py311.dependencies]
-python = "3.11.*"
-
-[feature.py312.dependencies]
-python = "3.12.*"
-
-[feature.py313.dependencies]
-python = "3.13.*"
-
-[feature.py314.dependencies]
-python = "3.14.*"
-
-[feature.py315.dependencies]
-python = "3.15.*"
-libpython = "3.15.*"
-
-[feature.build.dependencies]
-cmake = ">=3.15"
-ninja = "*"
-hatch-fancy-pypi-readme = "*"
-scikit-build-core = "*"
-setuptools_scm = "*"
-yggdrasil-rapidjson = ">=1.1.0.5"
-python-build = "*"
-
-[feature.build.target.unix.dependencies]
-c-compiler = "*"
-cxx-compiler = "*"
-
-[feature.build.target.win-64.dependencies]
-vc = "14.5.*"
-vs2026_win-64 = "19.51.*"
 
 [feature.test.dependencies]
 pandas = "*"
@@ -73,93 +55,147 @@ unyt = "*"
 
 [feature.docs.dependencies]
 myst-parser = "*"
+numpydoc = ">=1.6"
 sphinx = "*"
-standard-imghdr = "*"
+sphinx-book-theme = ">=1.1"
+sphinx-copybutton = ">=0.5"
 
 [feature.dev.dependencies]
+conda-index = "*"
+flake8 = "*"
+gh = "*"
 git = "*"
 git-cliff = "*"
-gh = "*"
+python-build = "*"
 
 [feature.build-conda.dependencies]
 rattler-build = "*"
 
-[environments]
-default = { features = ["python", "build", "test", "docs"], solve-group = "default" }
-build = { features = ["python", "build"], solve-group = "default" }
-test = { features = ["python", "build", "test"], solve-group = "default" }
-docs = { features = ["python", "build", "docs"], solve-group = "default" }
-dev = { features = ["dev"], solve-group = "default" }
-debug = { features = ["debug", "build", "test"], solve-group = "debug" }
-build-conda = { features = ["build-conda"] }
-test-py311 = { features = ["py311", "build", "test"] }
-test-py312 = { features = ["py312", "build", "test"] }
-test-py313 = { features = ["py313", "build", "test"] }
-test-py314 = { features = ["py314", "build", "test"] }
-test-py315 = { features = ["py315", "build", "test"] }
+[feature.test.tasks]
+test = {
+  cmd = "pytest",
+  description = "Run the test suite"
+}
 
-[tasks.install]
-description = "Install the package"
-cmd = "pip install -v .[test]"
+[feature.docs.tasks]
+docs = {
+  # cmd = "make -C docs html",
+  cmd = "sphinx-build docs docs/_build",
+  description = "Build the documentation"
+}
+doctest = {
+  cmd = "sphinx-build -b doctest docs docs/_build/doctest",
+  description = "Run the documentation doctests"
+}
 
-[tasks.build-wheel]
-description = "Build wheel"
-cmd = "pip install build && python -m build"
+[feature.dev.tasks]
+clean = {
+  cmd = "python -c \"import glob, shutil; [shutil.rmtree(p, ignore_errors=True) for p in glob.glob('build*') + ['_install', '_skbuild', 'conda_build']]\"",
+  description = "Clean up build products",
+}
+lint = {
+  cmd = "flake8 tests",  # include "*.py"?
+  description = "Lint the codebase"
+}
+changelog = {
+  cmd = "git-cliff --unreleased --bump --prepend CHANGES.rst",
+  description = "Update the change log"
+}
+refresh-borrowed = {
+  description = "Copy dev utilities from yggdrasil_rapidjson",
+  cmd = """
+  mkdir -p githooks
+  cp ../yggdrasil_rapidjson/githooks/* ./githooks/
+  cp ../yggdrasil_rapidjson/scripts/update_version.py ./scripts/
+  """,
+}
+setup-hooks = {
+  description = "Enable the tracked git hooks in githooks/",
+  cmd = "git config core.hooksPath githooks",
+  depends-on = ["refresh-borrowed"],
+}
+update-version = {
+  description = "Update the version",
+  cmd = "python scripts/update_version.py",
+  depends-on = ["refresh-borrowed"],
+}
+build-wheel = {
+  description = "Build wheel",
+  cmd = "python -m build",
+}
 
-[tasks.test]
-description = "Run the test suite"
-cmd = "pytest"
-default-environment = "test"
-
-[tasks.docs]
-description = "Build the documentation with Sphinx"
-# cmd = "make -C docs html"
-cmd = "sphinx-build docs docs/_build"
-default-environment = "docs"
-
-[tasks.doc-tests]
-description = "Run the documentation doctests with Sphinx"
-cmd = "sphinx-build -b doctest docs docs/_build/doctest"
-default-environment = "docs"
-
-[feature.debug.tasks.install]
-description = "Install the package with debug symbols"
-cmd = "pip install --config-settings=cmake.build-type=\"Debug\" --config-settings=cmake.define.YGGDRASIL_RAPIDJSON_CHECK_PYREFS:BOOL=ON -v '.[test]'"
-default-environment = "debug"
-
-[feature.debug.tasks.test]
-description = "Run the test suite with memory leak checks"
-cmd = "pytest"
-depends-on = [
-    { task = "install", environment = "debug" },
-]
-default-environment = "debug"
-
-[tasks.build-conda]
-description = "Build conda package with pixi publish"
-args = [
+[feature.build-conda.tasks]
+build-conda = {
+  description = "Build conda package with pixi publish",
+  args = [
     { arg = "output_dir", default = "build_conda" },
-]
-cmd = "pixi publish --path conda.recipe/recipe.yaml --target-dir {{ output_dir }}"
-default-environment = "build-conda"
+  ],
+  cmd = "pixi publish --path conda.recipe/recipe.yaml --target-dir {{ output_dir }}",
+  default-environment = "build-conda",
+}
 
-[tasks.changelog]
-cmd = "git-cliff --unreleased --bump --prepend CHANGES.rst"
-description = "Update the change log"
-default-environment = "dev"
+[feature.debug.tasks]
+install = {
+  description = "Install the package with debug symbols",
+  cmd = "pip install --config-settings=cmake.build-type=\"Debug\" --config-settings=cmake.define.YGGDRASIL_RAPIDJSON_CHECK_PYREFS:BOOL=ON -v '.[test]'",
+  default-environment = "debug",
+}
+test = {
+  description = "Run the test suite with memory leak checks",
+  cmd = "pytest",
+  depends-on = [
+    { task = "install", environment = "debug" },
+  ],
+  default-environment = "debug",
+}
 
-[tasks.setup-hooks]
-description = "Enable the tracked git hooks in githooks/"
-cmd = "git config core.hooksPath githooks"
-default-environment = "dev"
+[feature.py311.dependencies]
+python = "3.11.*"
 
-[tasks.refresh-scripts]
-description = "Copy the update_version.py script from yggdrasil_rapidjson"
-cmd = "cp ../yggdrasil_rapidjson/scripts/update_version.py ./scripts"
-default-environment = "dev"
+[feature.py312.dependencies]
+python = "3.12.*"
 
-[tasks.update-version]
-description = "Update the version"
-cmd = "python scripts/update_version.py"
-default-environment = "dev"
-depends-on = ["refresh-scripts"]
+[feature.py313.dependencies]
+python = "3.13.*"
+sphinx = ">=8.2.3"
+
+[feature.py314.dependencies]
+python = "3.14.*"
+sphinx = ">=8.2.3"
+
+[feature.py315.dependencies]
+python = "3.15.*"
+libpython = "3.15.*"
+sphinx = ">=8.2.3"
+
+# This is the python version used by the non-specific environments
+# There is an issue with sphinx in Python 3.13 where the virtual env
+#   version is not found at build time
+[feature.pydef.dependencies]
+python = "3.15.*"
+libpython = "3.15.*"
+sphinx = ">=8.2.3"
+
+[environments]
+default = {
+  features = ["pydef", "release", "test", "docs", "dev"],
+  solve-group = "default"
+}
+test = {
+  features = ["pydef", "release", "test"],
+  solve-group = "default"
+}
+docs = {
+  features = ["pydef", "release", "docs"],
+  solve-group = "default"
+}
+debug = {
+  features = ["debug", "test"],
+  solve-group = "debug"
+}
+build-conda = ["build-conda"]
+py311 = ["py311", "release", "test"]
+py312 = ["py312", "release", "test"]
+py313 = ["py313", "release", "test"]
+py314 = ["py314", "release", "test"]
+py315 = ["py315", "release", "test"]

@@ -21,9 +21,9 @@ jobs:
       - name: Set up pixi
         uses: prefix-dev/setup-pixi@v0.10.2
         with:
-          environments: build
+          environments: default
       - name: Build sdist
-        run: pixi run -e build python -m build --sdist
+        run: pixi run -e default python -m build --sdist
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:

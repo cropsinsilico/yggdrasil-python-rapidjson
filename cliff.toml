@@ -12,11 +12,14 @@ Changes
 yggdrasil-python-rapidjson
 ==========================
 
+All notable changes to this project will be documented in this file.
+This project adheres to `Semantic Versioning <http://semver.org/>`__.
+Because YggdrasilRapidJSON continues to merge updates from RapidJSON, the RapidJSON version is used with the addition of a EXTEN version after the PATCH version (i.e. MAJOR.MINOR.PATCH.EXTEN) to indicate the YggdrasilRapidJSON version. The EXTEN version will restart at 0 when/if RapidJSON increments their version.
+
 .. git-cliff: end of header
 
 """
 footer = ""
-# Used by `--prepend` to remove the previous header.
 header_marker = ".. git-cliff: end of header"
 # A Tera template to be rendered for each release in the changelog.
 # See https://keats.github.io/tera/#getting-started

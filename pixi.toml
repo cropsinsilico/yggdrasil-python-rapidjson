@@ -11,33 +11,39 @@ build-variants-files = [
 ]
 
 [dependencies]
+c-compiler = "*"
+cxx-compiler = "*"
 cmake = ">=3.15"
 ninja = "*"
 numpy = ">=1.13.0"
 pip = "*"
-# python = ">=3.11"
+python = ">=3.11"
 yggdrasil-rapidjson = ">=1.1.0.5"
 # These are in pyproject build-system requirements
 hatch-fancy-pypi-readme = "*"
 scikit-build-core = "*"
 setuptools_scm = "*"
 
-[target.unix.dependencies]
-c-compiler = "*"
-cxx-compiler = "*"
-
-# TODO: Verify this can be removed
-[target.win-64.dependencies]
-vc = "14.5.*"
-vs2026_win-64 = "19.51.*"
-
 # This feature allows for separation from builds with and without
 #   Python that has debug symbols
-[feature.release.pypi-dependencies]
+[pypi-dependencies]
 yggdrasil-python-rapidjson = { path = ".", editable = true }
 
 [feature.debug]
 channels = ["conda-forge/label/python_debug", "conda-forge"]
+
+[feature.debug.dependencies]
+c-compiler = "*"
+cxx-compiler = "*"
+cmake = ">=3.15"
+ninja = "*"
+numpy = ">=1.13.0"
+pip = "*"
+yggdrasil-rapidjson = ">=1.1.0.5"
+# These are in pyproject build-system requirements
+hatch-fancy-pypi-readme = "*"
+scikit-build-core = "*"
+setuptools_scm = "*"
 
 [feature.debug.target.unix.dependencies]
 python = {
@@ -102,11 +108,16 @@ changelog = {
   description = "Update the change log"
 }
 refresh-borrowed = {
-  description = "Copy dev utilities from yggdrasil_rapidjson",
+  description = "Manage borrowed packaging",
+  args = [
+    { arg = "command", default = "borrow" },
+    { arg = "other", default = "../yggdrasil_rapidjson"},
+  ],
   cmd = """
-  mkdir -p githooks
-  cp ../yggdrasil_rapidjson/githooks/* ./githooks/
-  cp ../yggdrasil_rapidjson/scripts/update_version.py ./scripts/
+  {% if command == 'borrow' %}
+  cp {{ other }}/scripts/borrowed_tools.py ./scripts/
+  {% endif %}
+  python scripts/borrowed_tools.py {{ command }} {{ other }}
   """,
 }
 setup-hooks = {
@@ -178,24 +189,28 @@ sphinx = ">=8.2.3"
 
 [environments]
 default = {
-  features = ["pydef", "release", "test", "docs", "dev"],
+  features = ["pydef", "test", "docs", "dev"],
   solve-group = "default"
 }
 test = {
-  features = ["pydef", "release", "test"],
+  features = ["pydef", "test"],
   solve-group = "default"
 }
 docs = {
-  features = ["pydef", "release", "docs"],
+  features = ["pydef", "docs"],
   solve-group = "default"
 }
 debug = {
   features = ["debug", "test"],
-  solve-group = "debug"
+  solve-group = "debug",
+  no-default-feature = true,
 }
-build-conda = ["build-conda"]
-py311 = ["py311", "release", "test"]
-py312 = ["py312", "release", "test"]
-py313 = ["py313", "release", "test"]
-py314 = ["py314", "release", "test"]
-py315 = ["py315", "release", "test"]
+build-conda = {
+  features = ["build-conda"],
+  no-default-feature = true,
+}
+py311 = ["py311", "test"]
+py312 = ["py312", "test"]
+py313 = ["py313", "test"]
+py314 = ["py314", "test"]
+py315 = ["py315", "test"]

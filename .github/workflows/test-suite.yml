@@ -9,7 +9,7 @@ name: Test of package installation & execution
   workflow_dispatch:
 
 jobs:
-  tests:
+  test:
     name: All tests, on current Python
     runs-on: ubuntu-latest
 
@@ -34,7 +34,7 @@ jobs:
         run: |
           pixi run -e docs doctest
 
-  debug-tests:
+  debug-test:
     name: Memory leak tests, on current debug build Python
     runs-on: ubuntu-latest
 
@@ -55,7 +55,7 @@ jobs:
   all_tests_passed:
     runs-on: ubuntu-latest
     name: All tests passed
-    needs: [tests, debug-tests]
+    needs: [test, debug-test]
     if: always()
     steps:
       - name: All tests ok

@@ -1,3 +1,7 @@
+IN PROGRESS
+* Fix conda recipe build for ppc64le (cross compilation) fails for Python 3.14t (free-threaded)
+* Fix warnings in yggdrasil-rapidjson & create release
+
 rapidjson
 * Move tests against install conda package into conda recipe & update conda recipe workflow
 * Check README

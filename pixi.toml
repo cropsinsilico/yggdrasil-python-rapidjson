@@ -13,6 +13,7 @@ platforms = [
     "osx-64",
     "linux-64",
     "linux-aarch64",
+    "linux-ppc64le",
     "win-64",
 ]
 preview = [
